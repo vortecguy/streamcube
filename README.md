@@ -1,0 +1,64 @@
+# StreamCube
+
+Firmware for the ESP8266 "Smart Weather Clock" cube (240×240) that shows the live state of your
+YouTube stream: a coloured frame for stream health, the stream's title and running time, viewers
+with a graph over the whole stream, a small live frame of the video, likes, views, the resolution
+YouTube receives, and YouTube's own warnings and errors. It finds the live stream by itself. The
+only setup is WiFi and one sign-in with a QR code.
+
+| Frame | Meaning |
+|---|---|
+| Green | Live, YouTube reports no problems |
+| Yellow | Live, with warnings (e.g. bitrate low) |
+| Red | Live, with errors. **Flashing** red: YouTube stopped receiving your encoder |
+| Blue | Preview / testing: the stream reaches YouTube but isn't public yet |
+| Gray | Live, no health data yet |
+| Dashed gray | The cube can't reach YouTube. After 3 minutes the numbers are crossed out |
+| None | Not live: a clock and your last stream's length and peak viewers |
+
+## One-time Google setup
+
+Everything is done from the cube's settings page (http://<cube-ip>/ or http://streamcube-xxxxxx.local/):
+
+1. The **YouTube** section has step-by-step instructions for creating the free "YouTube app" (an
+   OAuth client of type **TVs and Limited Input devices**) in your own Google Cloud account. It must be
+   published (**In production**): in "Testing", Google ends the sign-in every 7 days.
+2. Paste its client ID and secret into the page and click **Save YouTube app**.
+3. Sign in: the page shows a code and a link to google.com/device, and the cube shows the same
+   sign-in as a QR code. Use either one.
+
+The cube asks only for read-only access (`youtube.readonly`). "Google hasn't verified this app" is
+expected for a personal project. A client can also be built in from `include/secrets.h` (see
+`include/secrets.h.example`); one entered on the page takes precedence.
+
+## Build, preview, flash
+
+```sh
+pio run -e weather_clock                 # firmware: .pio/build/weather_clock/firmware.bin
+make -C test/host test                   # parser and frame-colour tests
+make -C test/host preview                # every screen as PNG, in test/host/build
+gzip -9k .pio/build/weather_clock/firmware.bin
+curl -F firmware=@.pio/build/weather_clock/firmware.bin.gz http://<cube-ip>/update
+```
+
+The first install on a stock cube goes through its own update page, the same way as GlucoCube.
+
+## Quota
+
+YouTube gives 10,000 API units a day, and each call costs 1. StreamCube asks which broadcast is live
+every 2 minutes. While a stream is live it also reads health and viewers every 20 seconds, which
+allows about 25 hours of live time a day. `/api/status` shows `quotaUnitsToday`. The live frame comes
+from YouTube's thumbnail server and costs no quota.
+
+## Limits
+
+YouTube's public API has no bitrate graph or dropped-frame figures, so Studio's numbers for those
+are not shown. Bitrate problems still appear, as YouTube's own "BITRATE LOW" or "BITRATE HIGH"
+warnings.
+
+The live frame is YouTube's thumbnail of the stream, which YouTube renews about every 5 minutes; the
+cube checks each minute. There is no way to show the moving video on this hardware.
+
+A stream key set to "variable" resolution (the default) reports no resolution, so the cube shows
+AUTO. The viewer graph covers the whole stream by default; the settings page can limit it to the
+last 10 minutes to 2 hours.

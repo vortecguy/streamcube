@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- StreamCube logo: the desk cube, its screen showing a green health frame, a live dot and a rising viewer trend. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2228"/>
+      <stop offset="1" stop-color="#0c1013"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dcd9d4"/>
+    </linearGradient>
+    <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16c25a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#16c25a" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="translate(-8 0)">
+  <!-- cube: top and right faces, then the front -->
+  <path d="M104 146 L160 96 L424 96 L368 146 Z" fill="#f1efec"/>
+  <path d="M368 146 L424 96 L424 360 L368 410 Z" fill="#a9a5a0"/>
+  <rect x="104" y="146" width="264" height="264" rx="26" fill="url(#front)"/>
+  <!-- screen with the health frame -->
+  <rect x="128" y="170" width="216" height="216" rx="10" fill="#0b0b0b"/>
+  <rect x="138" y="180" width="196" height="196" rx="4" fill="none" stroke="#16c25a" stroke-width="14"/>
+  <!-- live dot -->
+  <circle cx="176" cy="218" r="13" fill="#ff2a2a"/>
+  <!-- rising viewer trend -->
+  <path d="M156 330 L196 300 L226 312 L262 270 L290 282 L318 236 L318 352 L156 352 Z" fill="url(#fill)"/>
+  <path d="M156 330 L196 300 L226 312 L262 270 L290 282 L318 236" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="318" cy="236" r="12" fill="#ffffff"/>
+  </g>
+</svg>
