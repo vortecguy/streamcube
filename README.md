@@ -6,6 +6,12 @@ with a graph over the whole stream, a small live frame of the video, likes, view
 YouTube receives, and YouTube's own warnings and errors. It finds the live stream by itself. The
 only setup is WiFi and one sign-in with a QR code.
 
+<p align="center"><img src="docs/screenshots/live.png" width="320" alt="StreamCube's live screen: a green health frame, LIVE 1:42:13, the stream title, 1,284 viewers up 39, a viewer graph, the stream's live frame, 412 likes, 9.8K views and 1080p60"></p>
+
+![Four StreamCube screens: live and healthy, live with a "bitrate low" warning, not live, and sign-in by QR code](docs/screenshots/screens.png)
+
+*Screens rendered by the firmware's own drawing code with sample data (`make -C test/host preview`).*
+
 | Frame | Meaning |
 |---|---|
 | Green | Live, YouTube reports no problems |
