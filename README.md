@@ -50,7 +50,21 @@ gzip -9k .pio/build/weather_clock/firmware.bin
 curl -F firmware=@.pio/build/weather_clock/firmware.bin.gz http://<cube-ip>/update
 ```
 
-The first install on a stock cube goes through its own update page, the same way as GlucoCube.
+### Installing
+
+Download `streamcube-<version>.bin.gz` from the [releases page](../../releases), or build it as above.
+
+- **A stock cube:** the "Smart Weather Clock" ships with an ElegantOTA update page at
+  `http://<cube's address>/update`. Upload the `.bin.gz` there. That page only has room for the
+  compressed file.
+- **A cube already running StreamCube:** use its own update page at `http://<cube's address>/update`,
+  or the `curl` line above.
+- **Over a USB-serial adapter** (recovery, or a cube without the update page): write the plain
+  `.bin` at address 0, e.g. `esptool --port <port> write-flash 0x0 streamcube-<version>.bin`.
+
+There is no way back to the stock firmware unless you back it up first over a serial adapter
+(`tools/flash-backup.sh`); its maker doesn't publish it. After the install, join the
+**StreamCube-Setup** WiFi network from a phone to set up WiFi, then follow the settings page.
 
 ## Quota
 
