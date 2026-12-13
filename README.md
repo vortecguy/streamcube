@@ -62,3 +62,8 @@ cube checks each minute. There is no way to show the moving video on this hardwa
 A stream key set to "variable" resolution (the default) reports no resolution, so the cube shows
 AUTO. The viewer graph covers the whole stream by default; the settings page can limit it to the
 last 10 minutes to 2 hours.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The bundled libraries keep their own licences: QRCode (MIT, in
+`lib/QRCode`) and TJpgDec (ChaN's licence, in `lib/tjpgd`).
