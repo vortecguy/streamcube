@@ -50,6 +50,13 @@ gzip -9k .pio/build/weather_clock/firmware.bin
 curl -F firmware=@.pio/build/weather_clock/firmware.bin.gz http://<cube-ip>/update
 ```
 
+### Hardware
+
+The "Smart Weather Clock" desk cube, also sold as "Mini Clock": about $11, with a 1.54" 240×240
+colour screen, an ESP8266 with 4 MB of flash, and USB-C for power. StreamCube was built and tested on
+a TAPDRA "Mini Clock" [from Walmart](https://www.walmart.com/ip/seort/5366534943?selectedSellerId=101340848). Lookalike cubes from other sellers may use
+different parts.
+
 ### Installing
 
 Download `streamcube-<version>.bin.gz` from the [releases page](../../releases), or build it as above.
