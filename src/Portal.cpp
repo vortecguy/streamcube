@@ -10,6 +10,7 @@
 #include <WiFiUdp.h>
 using WebServerT = ESP8266WebServer;
 
+#include "Board.h"
 #include "Display.h"
 #include "PortalHtml.h"
 #include "Schedule.h"
@@ -237,6 +238,26 @@ void youtubeClient() {
     server.send(200, "text/plain", "saved");
 }
 
+// Refuses an ESP32 file before anything is written: the same check the update page makes in the
+// browser. Returns why, or "" when the file looks right for this cube.
+String wrongFile(const uint8_t* b, size_t n) {
+    if (n < 36) return "";  // too short to tell; the updater checks it
+    if (b[0] == 0x1f && b[1] == 0x8b) return "";  // gzip
+    const bool full32 = b[0] == 0xff;  // a complete ESP32 image starts with blank flash
+    const bool app32 = b[0] == 0xe9 && b[32] == 0x32 && b[33] == 0x54 && b[34] == 0xcd && b[35] == 0xab;
+    if (full32 || app32) return "This file is for an ESP32 board, not this cube. Use streamcube-<version>.bin.gz.";
+    if (b[0] == 0xe9) return "";
+    return "This isn't a firmware file. Use streamcube-<version>.bin.gz.";
+}
+
+bool firstChunk = false;
+
+// Where the update page finds the newest release: latest.json and the update file, on the project
+// site (tools/make-release.sh puts them there).
+#ifndef SC_FEED_URL
+#define SC_FEED_URL "https://vortecguy.github.io/streamcube-site/firmware/"
+#endif
+
 void updateUpload() {
     if (!hotspot && settings.adminPassword.length() &&
         !server.authenticate("admin", settings.adminPassword.c_str())) {
@@ -251,10 +272,19 @@ void updateUpload() {
         WiFiUDP::stopAll();
         const bool started = Update.begin((ESP.getFreeSketchSpace() - 0x1000) & 0xFFFFF000);
         if (!started) updateError = "not enough space";
+        firstChunk = true;
     } else if (up.status == UPLOAD_FILE_WRITE) {
-        if (Update.isRunning()) Update.write(up.buf, up.currentSize);
+        if (firstChunk) {
+            firstChunk = false;
+            const String why = wrongFile(up.buf, up.currentSize);
+            if (why.length()) {
+                updateError = why;
+                Update.end(false);
+            }
+        }
+        if (updateError.length() == 0 && Update.isRunning()) Update.write(up.buf, up.currentSize);
     } else if (up.status == UPLOAD_FILE_END) {
-        updateOk = Update.end(true);
+        updateOk = updateError.length() == 0 && Update.end(true);
     } else if (up.status == UPLOAD_FILE_ABORTED) {
         Update.end(false);
     }
@@ -302,7 +332,19 @@ void begin(bool setupHotspot, std::function<String()> statusJson) {
         if (allowed()) server.send_P(200, "text/html", PAGE_SETTINGS);
     });
     server.on("/update", HTTP_GET, [] {
-        if (allowed()) server.send_P(200, "text/html", PAGE_UPDATE);
+        if (!allowed()) return;
+        JsonDocument b;
+        b["board"] = GTV_BOARD_NAME;
+        b["version"] = STREAMCUBE_VERSION;
+        b["feed"] = SC_FEED_URL;
+        String info;
+        serializeJson(b, info);
+        server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+        server.send(200, "text/html", "");
+        server.sendContent_P(PAGE_UPDATE_A);
+        server.sendContent(info);
+        server.sendContent_P(PAGE_UPDATE_B);
+        server.sendContent("");
     });
     server.on("/update", HTTP_POST, updateDone, updateUpload);
     server.on("/api/settings", HTTP_GET, sendSettings);

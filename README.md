@@ -50,6 +50,10 @@ gzip -9k .pio/build/weather_clock/firmware.bin
 curl -F firmware=@.pio/build/weather_clock/firmware.bin.gz http://<cube-ip>/update
 ```
 
+Releases are made with `tools/make-release.sh`: it builds `release/<version>/` for the GitHub release and
+puts `latest.json` and the update file in `site/firmware/`, which the update page's button reads from the
+project site.
+
 ### Hardware
 
 The "Smart Weather Clock" desk cube, also sold as "Mini Clock": about $11, with a 1.54" 240×240
@@ -64,8 +68,11 @@ Download `streamcube-<version>.bin.gz` from the [releases page](../../releases),
 - **A stock cube:** the "Smart Weather Clock" ships with an ElegantOTA update page at
   `http://<cube's address>/update`. Upload the `.bin.gz` there. That page only has room for the
   compressed file.
-- **A cube already running StreamCube:** use its own update page at `http://<cube's address>/update`,
-  or the `curl` line above.
+- **A cube already running StreamCube:** open its update page at `http://<cube's address>/update`
+  (or **Update firmware** on the settings page). From 0.1.7 the page checks for a newer release and
+  installs it with one button, **Download and install**: your browser downloads the file, checks its
+  checksum, and sends it to the cube. You can still upload a file yourself there, or use the `curl`
+  line above. Files for another board are refused before anything is written.
 - **Over a USB-serial adapter** (recovery, or a cube without the update page): write the plain
   `.bin` at address 0, e.g. `esptool --port <port> write-flash 0x0 streamcube-<version>.bin`.
 
